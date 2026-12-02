@@ -38,8 +38,9 @@ take it from there to:
 
 Built against **hrev60290** (2026-10-21). Binaries are in the
 [release](../../releases); this repo holds everything needed to rebuild them.
-The VM itself now runs **hrev60368** (2026-11-05): the stock nightly's system
-packages plus all local patches (`patches/haiku-hrev60368`) and the *regular*
+The VM itself now runs **hrev60523** (2026-12-02): the stock nightly's system
+packages plus all local patches (`patches/haiku-hrev60523`; the app_server
+event-target fix is upstream now, so 24 remain) and the *regular*
 profile's apps, built in one pass by `build-haiku-system.sh`. Revisions 5–9
 of those packages add:
 
