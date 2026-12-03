@@ -150,6 +150,14 @@ QEMU virt's arm64 FADT is hardware-reduced and has neither.
   no alert on screen). A force stop from UTM was safe at that point; the next
   `shutdown -r` after the install worked. Cause not found.
 
+**Moving to hrev60523 (2026-12-02).** All patches rebased cleanly with `git am -3`
+except one build break: upstream's shared print `Preview.cpp` now uses `BToolBar`
+and catalogs, so the IPP Everywhere driver's Jamfile needs `shared localestub`
+like the other drivers (`undefined reference to BLocaleRoster::GetCatalog()`);
+folded into the printing patch. Do the rebase in the Linux container's tree:
+a Mac checkout of Haiku shows ~33 phantom modified files (case-only filename
+pairs on a case-insensitive disk) and `git rebase` refuses to run.
+
 **White screen that never repaints = app_server's event thread crashed.**
 Check syslog for `entered the debugger: Segment violation` in `BList::ItemAt`
 ← `EventDispatcher::_EventLoop`. Cause: a view with an event mask
