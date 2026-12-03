@@ -8,8 +8,8 @@
 #   HREV_NUM=60368 PKG_REV=4 bash build-haiku-system.sh
 #
 # Expects:
-#   /build/patches-hrev$HREV_NUM/*.patch   git format-patch output, from
-#                                          patches/haiku-hrev$HREV_NUM
+#   tag bv-hrev$HREV_NUM in github.com/bluevisor/haiku (the patch stack;
+#                                          or the older /build/patches-hrev$HREV_NUM/*.patch)
 #   $NATIVE_TRANSLATORS                    a haiku_datatranslators .hpkg that
 #                                          holds the PNG/JPEG/WebP translators
 #                                          built on the VM
@@ -46,16 +46,23 @@ OUT=/build/out/hrev$N
 HAIKU_REPO=https://eu.hpkg.haiku-os.org/haiku/master/arm64/current/packages
 J=-j"$(nproc)"
 
-# 1. Source tree at the tag, with the patch set on a local branch. Uncommitted
-# edits from earlier work are stashed, not dropped.
+# 1. Source tree: the patch stack as rebased onto hrev$N, which is tag
+# bv-hrev$N in github.com/bluevisor/haiku (the same source the x86_64 build
+# uses). An old-style /build/patches-hrev$N folder still works and wins.
+# Uncommitted edits from earlier work are stashed, not dropped.
 cd /build/haiku
 # (add -A first: an intent-to-add entry makes a plain `stash -u` fail)
 git diff --quiet HEAD || { git add -A && git stash push -m "before hrev$N"; }
-git fetch -q --depth 1 origin tag hrev$N
 if [ "$(git rev-parse --abbrev-ref HEAD)" != local-hrev$N ]; then
-	git switch -C local-hrev$N hrev$N
-	git -c user.name="John Zheng" -c user.email=bluevisor@gmail.com \
-		am -q -3 /build/patches-hrev$N/*.patch
+	if [ -d /build/patches-hrev$N ]; then
+		git fetch -q --depth 1 origin tag hrev$N
+		git switch -C local-hrev$N hrev$N
+		git -c user.name="John Zheng" -c user.email=bluevisor@gmail.com \
+			am -q -3 /build/patches-hrev$N/*.patch
+	else
+		git fetch -q --depth 1 https://github.com/bluevisor/haiku.git tag bv-hrev$N
+		git switch -C local-hrev$N bv-hrev$N
+	fi
 fi
 
 # 2. OpenSSL headers + link libraries for libbnetapi (same build as
@@ -146,7 +153,8 @@ for f in kernel_arm64 runtime_loader lib/libroot.so lib/libbnetapi.so \
 		servers/app_server add-ons/kernel/drivers/graphics/virtio_gpu \
 		add-ons/input_server/devices/mouse \
 		add-ons/input_server/devices/tablet preferences/Input \
-		preferences/Appearance apps/Terminal; do
+		preferences/Appearance apps/Terminal \
+		apps/NetworkStatus preferences/Network; do
 	# overwrite in place: keeps the stock file's Haiku attributes
 	cat "$W/haiku-regular/$f" > "$f"
 done
