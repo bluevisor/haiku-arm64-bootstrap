@@ -154,7 +154,8 @@ for f in kernel_arm64 runtime_loader lib/libroot.so lib/libbnetapi.so \
 		add-ons/input_server/devices/mouse \
 		add-ons/input_server/devices/tablet preferences/Input \
 		preferences/Appearance apps/Terminal \
-		apps/NetworkStatus preferences/Network; do
+		apps/NetworkStatus preferences/Network \
+		lib/libtracker.so add-ons/media/hmulti_audio.media_addon; do
 	# overwrite in place: keeps the stock file's Haiku attributes
 	cat "$W/haiku-regular/$f" > "$f"
 done
@@ -167,7 +168,7 @@ cmp add-ons/kernel/drivers/bin/hda $O/add-ons/kernel/drivers/audio/hda/hda
 # arm64 doesn't have, and add our provides markers and libbnetapi's OpenSSL
 cp $W/haiku-regular/.PackageInfo .PackageInfo
 sed -i "/^\tnoto_sans_cjk_jp$/d;/^\t[a-z]*_wifi_firmwares$/d" .PackageInfo
-sed -i "s/^\thaiku=$HREV-1 compat>=r1~beta1$/&\n\thaiku_rchromium_fixes=1\n\thaiku_bnetapi_ssl=1\n\thaiku_arm64_psci_shutdown=1\n\thaiku_tcp_eof_after_close=1\n\thaiku_mouse_natural_scrolling=1\n\thaiku_appearance_dark_mode=1\n\thaiku_terminal_mouse_wheel=1\n\thaiku_terminal_back_tab=1\n\thaiku_regular_profile=1\n\thaiku_libroot_arm64_swap_float=1\n\thaiku_app_server_offscreen_targets=1\n\thaiku_dark_mode_amber_tabs=1\n\thaiku_arm64_pl031_rtc=1\n\thaiku_arm64_user_debugger=1\n\thaiku_print_ipp_everywhere=1\n\thaiku_appearance_color_themes=1/" .PackageInfo
+sed -i "s/^\thaiku=$HREV-1 compat>=r1~beta1$/&\n\thaiku_quick_look=1\n\thaiku_rchromium_fixes=1\n\thaiku_bnetapi_ssl=1\n\thaiku_arm64_psci_shutdown=1\n\thaiku_tcp_eof_after_close=1\n\thaiku_mouse_natural_scrolling=1\n\thaiku_appearance_dark_mode=1\n\thaiku_terminal_mouse_wheel=1\n\thaiku_terminal_back_tab=1\n\thaiku_regular_profile=1\n\thaiku_libroot_arm64_swap_float=1\n\thaiku_app_server_offscreen_targets=1\n\thaiku_dark_mode_amber_tabs=1\n\thaiku_arm64_pl031_rtc=1\n\thaiku_arm64_user_debugger=1\n\thaiku_print_ipp_everywhere=1\n\thaiku_appearance_color_themes=1/" .PackageInfo
 sed -i "s/^\tlib:libz>=1.2.13$/&\n\tlib:libssl>=3\n\tlib:libcrypto>=3/" .PackageInfo
 grep -q "^version[[:space:]]r1~beta6_hrev$N-1$" .PackageInfo
 grep -q haiku_app_server_offscreen_targets .PackageInfo
@@ -218,6 +219,4 @@ for p in haiku haiku_devel haiku_datatranslators; do
 	$PKG create -q -z zlib -i .PackageInfo "$OUT/$p-$HREV-$REV-arm64.hpkg"
 done
 
-# 8. Quick Look's libtracker (patch 0017), for scripts/guest/install-libtracker.sh
-cp $O/kits/tracker/libtracker.so $OUT/libtracker.so
 ls -la $OUT
