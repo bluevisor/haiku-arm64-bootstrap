@@ -2,8 +2,11 @@
 # Install a libtracker.so with local Tracker patches (Quick Look, patch 0017)
 # so that only Tracker loads it.
 #   bash install-libtracker.sh <libtracker.so>
-# The library comes from build-haiku-system.sh (/build/out/hrevN/libtracker.so)
-# or build-libtracker-native.sh. It must match the installed hrev. Takes effect
+# Obsolete once the system package carries Quick Look (build-haiku-system.sh
+# from bv-hrevN puts libtracker.so in the haiku package; it provides
+# haiku_quick_look): then remove this stopgap with remove-stopgaps.sh from
+# github.com/bluevisor/haiku (branch ci). The library came from
+# build-libtracker-native.sh. It must match the installed hrev. Takes effect
 # the next time Tracker starts (reboot, or kill Tracker's team).
 set -euo pipefail
 LIB=$1
